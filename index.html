@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f8f6">
+<meta name="theme-color" content="#101012">
 <meta name="description" content="A smarter lost and found. AI matches reports, verifies ownership and helps return items safely.">
 <title>Found It — A little help finding your way back</title>
 <style>
-  :root{color-scheme:light;--bg:#f6f8f6;--surface:#fff;--ink:#202a25;--muted:#758078;--line:#e7ebe7;--green:#247657;--green-dark:#185d42;--mint:#eaf4ee;--lime:#d8f36a;--amber:#a96b1b;--amber-bg:#fff5e3;--red:#b64343;--red-bg:#fff0ef;--blue:#5876ac;--blue-bg:#eef2fb;--shadow:0 12px 32px rgba(27,52,37,.055);--radius:18px}
+  :root{color-scheme:dark;--bg:#101012;--surface:#19191c;--ink:#f7f7f8;--muted:#b9b9c1;--line:#34343a;--green:#ed343d;--green-dark:#c9212b;--mint:#35191c;--lime:#ff6269;--amber:#ffc45b;--amber-bg:#382713;--red:#ff6b73;--red-bg:#3a191d;--blue:#91a9e8;--blue-bg:#1e2941;--shadow:0 14px 36px rgba(0,0,0,.3);--radius:18px}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
   button,input,select,textarea{font:inherit}
   button{cursor:pointer}
   button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #88ba9e;outline-offset:2px}
@@ -202,6 +202,70 @@
   @media(max-width:800px){.sidebar{width:70px;padding:22px 10px}.brand{justify-content:center;padding:0}.brand-name,.workspace,.nav-label,.nav-count,.agent-card,.profile>div:last-child{display:none}.nav{margin-top:35px}.nav button{justify-content:center;padding:12px}.profile{justify-content:center}.main{margin-left:70px;padding-inline:22px}.welcome-art{width:120px}.welcome-art svg{width:120px}.two-col,.report-layout{grid-template-columns:1fr}}
   @media(max-width:600px){.sidebar{position:fixed;inset:auto 0 0;width:100%;height:62px;padding:5px 10px;background:#fff;border-top:1px solid var(--line);border-right:0}.brand,.workspace,.side-bottom{display:none}.nav{height:100%;grid-template-columns:repeat(5,1fr);align-items:center;gap:0;margin:0}.nav button{height:48px;flex-direction:column;gap:2px;padding:5px 2px;font-size:9px}.nav button.active{background:#f0f6f1}.nav-label{display:block}.nav button svg{width:17px;height:17px}.main{margin:0;padding:0 15px 82px}.topbar{height:59px}.mobile-brand{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:750}.mobile-brand .brand-mark{width:27px;height:27px;border-radius:9px}.breadcrumb{display:none}.top-actions{gap:7px}.icon-btn{width:35px;height:35px}.top-actions .btn{min-height:35px;padding-inline:10px;font-size:11px}.page-head{align-items:flex-start;margin:23px 0 17px}.page-head .btn{min-height:38px;padding-inline:10px;font-size:11px}.page-head .subhead{font-size:12px}.welcome-banner{padding:20px}.welcome-copy h2{font-size:20px}.welcome-copy p{font-size:12px}.welcome-art{display:none}.stats{grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 20px}.stat{padding:12px}.stat strong{font-size:21px}.stat small{font-size:9px}.match-card{grid-template-columns:1fr}.match-main{padding:15px}.match-side{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);border-left:0;padding:12px 15px}.match-side small{margin:0 auto 0 0}.match-title-row h3{font-size:15px}.case-grid{grid-template-columns:1fr}.section-heading{margin:21px 0 11px}.section-heading h2{font-size:15px}.form-card{padding:16px}.form-grid{grid-template-columns:1fr}.field.span-2{grid-column:span 1}.match-pair{gap:7px}.pair-item{padding:9px}.case-detail{grid-template-columns:1fr}.detail-meta{gap:7px}.toast-region{right:12px;bottom:74px}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  body,body *{font-family:Arial,Helvetica,sans-serif}
+  body *{color:#f5f5f6}
+  .sidebar,.icon-btn,.btn-secondary,.stat,.match-card,.match-side,.case-card,.case-row,.panel,.form-card,.pair-item,.notification,.agent-card,.private-box,.owner-note,.match-detail,.detail-meta div,.tip-card,.upload,.dialog-head,.dialog-body,dialog,.handoff-code{background:#19191c}
+  .sidebar{border-color:var(--line)}
+  .welcome-banner{background:#2b1518;border-color:#572127}
+  .welcome-copy p,.section-heading p,.case-copy p,.case-meta small,.stat small,.match-title-row p,.match-side small,.agent-card p,.field-hint,.form-intro,.private-box p,.owner-note,.tip-card p,.tip-item,.notification small,.detail-description,.detail-meta small,.timeline-step small,.dialog-head p{color:#c4c4ca}
+  .nav button,.icon-btn{color:#dedee2}
+  .nav button:hover,.nav button.active{background:#35191c;color:#fff}
+  .nav-count,.stat-icon,.case-thumb,.pair-item,.feed-icon,.filter-chip,.success-card,.verify-question{background:#29292e;color:#fff}
+  .agent-card,.panel,.form-card,.case-card,.case-row,.notification,.match-detail,.match-card,.private-box,.owner-note,.tip-card,.icon-btn,.btn-secondary,.control,.upload{border-color:#39393f}
+  .pulse{background:#ed343d;box-shadow:0 0 0 4px #482126}
+  .avatar{background:#ed343d;color:#fff}
+  .agent-state,.overline,.welcome-copy .eyebrow,.btn-quiet,.stat-icon,.case-thumb,.nav button.active{color:#ff6269}
+  .btn-primary{background:#df2731;color:#fff}
+  .btn-primary:hover{background:#bd1d27}
+  .btn-secondary{background:#222226;color:#fff}
+  .btn-secondary:hover,.icon-btn:hover{background:#2c2022;border-color:#a8343d;color:#fff}
+  .badge-green{background:#35191c;color:#ff858b}
+  .badge-amber{background:#382713;color:#ffd17a}
+  .badge-blue{background:#1e2941;color:#b8c8ff}
+  .badge-red{background:#3a191d;color:#ff9ba0}
+  .badge-neutral{background:#29292e;color:#dedee2}
+  .filter-chip{background:#19191c;color:#ddd}
+  .filter-chip.active{background:#35191c;border-color:#96333b;color:#fff}
+  .control{background:#222226;color:#fff}
+  .control::placeholder{color:#a7a7b0}
+  .welcome-art{filter:saturate(.6)}
+  .profile-wrap{position:relative;margin-top:18px}
+  .profile{width:100%;margin:0;padding:14px 5px 0;border:0;border-top:1px solid var(--line);background:transparent;text-align:left}
+  .profile:hover .profile-copy strong{color:#ff858b}
+  .profile-copy{min-width:0;flex:1}
+  .profile-menu{position:absolute;right:0;bottom:calc(100% + 9px);left:0;z-index:10;padding:10px;border:1px solid var(--line);border-radius:13px;background:#1b1b1f;box-shadow:var(--shadow)}
+  .profile-menu-note{margin:2px 6px 8px;color:#c4c4ca;font-size:10px}
+  .profile-menu button{width:100%;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#fff;text-align:left;font-size:12px}
+  .profile-menu button:hover:not(:disabled){background:#35191c;color:#ff858b}
+  .profile-menu button:disabled{color:#77777f;cursor:default}
+  .profile-menu .profile-state{margin:0 6px 5px;color:#ff858b;font-size:11px;font-weight:700}
+  .profile-toggle{border-radius:10px;cursor:pointer}
+  .profile-toggle:focus-visible{outline:3px solid #ff6269;outline-offset:3px}
+  .profile-menu[hidden]{display:none}
+  .dot{background:#ff6269;border-color:#19191c}
+  .empty{border-color:#44444a}
+  .upload:hover{border-color:#ed343d;background:#25191b}
+  .private-box{background:#211b1b}
+  .tip-card{background:#20191b}
+  .success-card{border-color:#603036;background:#2b171a}
+  .handoff-code{border-color:#ad424a}
+  .signal,.seg,.seg button.active,.upload-icon,.feed-icon,.notification.unread,.toast{background:#29292e;color:#f5f5f6}
+  .score{border-color:#62232a;color:#ff6269}
+  .timeline-dot{border-color:#743039;background:#29171a}
+  .timeline-step.done .timeline-dot{border-color:#ed343d;background:#ed343d}
+  .private-title{color:#fff}
+  @media(max-width:800px){.profile-copy{display:none}.profile-menu{position:fixed;right:auto;bottom:18px;left:80px;width:230px}}
+  @media(max-width:600px){.side-bottom{display:block;position:static;margin:0}.agent-card{display:none}.profile-wrap{position:fixed;right:12px;bottom:70px;left:auto;z-index:15;width:auto;margin:0}.profile-toggle{width:auto;padding:0;border:0;background:transparent}.profile-menu{position:absolute;right:0;bottom:calc(100% + 8px);left:auto;width:230px}}
+  dialog::backdrop{background:#050507bd}
+  input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline-color:#ff6269}
+  .motion-enabled .scroll-reveal{opacity:0;transform:translate3d(0,18px,0);filter:blur(2px);transition:opacity .62s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms),transform .62s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms),filter .62s ease var(--reveal-delay,0ms);will-change:opacity,transform}
+  .motion-enabled .scroll-reveal.is-visible{opacity:1;transform:translate3d(0,0,0);filter:none;will-change:auto}
+  .motion-enabled .case-thumb img,.motion-enabled .detail-photo{clip-path:inset(0 100% 0 0);transition:clip-path .82s cubic-bezier(.22,.75,.2,1) var(--reveal-delay,0ms)}
+  .motion-enabled .case-card.is-visible .case-thumb img,.motion-enabled .case-row.is-visible .case-thumb img,.motion-enabled .panel.is-visible .detail-photo{clip-path:inset(0)}
+  .motion-enabled .welcome-banner::after{position:absolute;inset:0;z-index:2;background:linear-gradient(108deg,transparent 34%,rgba(255,255,255,.13) 49%,transparent 64%);content:"";pointer-events:none;transform:translateX(-120%)}
+  .motion-enabled .welcome-banner.is-visible.motion-sweep::after{animation:banner-sweep 1.15s .2s ease-out both}
+  @keyframes banner-sweep{to{transform:translateX(120%)}}
+  @media(prefers-reduced-motion:reduce){.motion-enabled .scroll-reveal,.motion-enabled .case-thumb img,.motion-enabled .detail-photo{opacity:1;transform:none;filter:none;clip-path:none;transition:none;animation:none}.motion-enabled .welcome-banner::after{display:none}}
 </style>
 </head>
 <body>
@@ -225,7 +289,17 @@
         <p>Watching for new reports and checking the details that could bring an item home.</p>
         <div class="agent-state">● &nbsp;Agent is on the lookout</div>
       </div>
-      <div class="profile"><div class="avatar">AR</div><div><strong>Alex Rivera</strong><small>Personal workspace</small></div></div>
+      <div class="profile-wrap">
+        <button class="profile profile-toggle" id="profileToggle" type="button" aria-label="Profile menu" aria-expanded="false" aria-controls="profileMenu">
+          <span class="avatar" id="profileAvatar">AR</span><span class="profile-copy"><strong id="profileName">Alex Rivera</strong><small id="profileWorkspace">Personal workspace</small></span>
+        </button>
+        <div class="profile-menu" id="profileMenu" hidden>
+          <p class="profile-state" id="profileState">Signed in</p>
+          <p class="profile-menu-note">Demo profile · saved on this device</p>
+          <button type="button" id="profileLogin" data-action="profile-login">Log in</button>
+          <button type="button" id="profileLogout" data-action="profile-logout">Log out</button>
+        </div>
+      </div>
     </div>
   </aside>
   <main class="main">
@@ -291,6 +365,7 @@
       notifications: [
         { id:"welcome", text:"Your recovery agent is on the lookout. It checks every open report for a promising match.", at:new Date(now - 20*60000).toISOString(), read:false, type:"agent" }
       ],
+      profileSignedIn:true,
       activeView:"home",
       activeCaseId:null
     };
@@ -312,6 +387,9 @@
   let currentFilter = "all";
   let currentImage = "";
   let currentImageFeatures = null;
+  const seenMotionKeys = new Set();
+  let motionObserver = null;
+  let parallaxFrame = 0;
   const save = () => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -403,7 +481,7 @@
     return badge(report.kind === "lost" ? "Lost" : "Found", report.kind === "lost" ? "badge-amber" : "badge-green");
   };
   const reportThumb = report => `<div class="case-thumb">${report.image ? `<img src="${esc(report.image)}" alt="">` : icons[report.category] || icons.bag}</div>`;
-  const caseCard = report => `<article class="case-card" data-open-case="${esc(report.id)}" tabindex="0" role="button" aria-label="View ${esc(report.title)} case">
+  const caseCard = report => `<article class="case-card" data-motion-key="case-${esc(report.id)}" data-open-case="${esc(report.id)}" tabindex="0" role="button" aria-label="View ${esc(report.title)} case">
     ${reportThumb(report)}<div class="case-copy"><h3>${esc(report.title)}</h3><p>${esc(report.location || "Location not set")}</p><div class="case-meta">${statusBadge(report)}<small>${timestampLabel(report.eventAt)}</small></div></div>
   </article>`;
   const getPotentialPairs = () => getPairs().filter(pair => pair.status === "potential");
@@ -418,7 +496,7 @@
       [pair.score.time, "Time window"]
     ];
     if (pair.score.image != null) signals.unshift([pair.score.image, "Photo colors"]);
-    return `<article class="match-card">
+    return `<article class="match-card" data-motion-key="match-${esc(pair.id)}">
       <div class="match-main">
         <div class="match-topline">${badge(pair.status === "verified" ? "Ownership verified" : "Possible match",pair.status === "verified" ? "badge-green" : "badge-amber")}<span style="color:#9ba49d;font-size:10px">for ${esc(lost.owner === "You" ? "your report" : lost.owner)}</span></div>
         <div class="match-title-row"><div><h3>${esc(found.title)}</h3><p>Reported by ${esc(found.owner)} · ${esc(found.location || "Location not set")}</p></div><div class="score">${pair.score.total}%<small>MATCH</small></div></div>
@@ -434,7 +512,7 @@
   const activityHTML = (limit = 4) => {
     const entries = state.notifications.slice(0,limit);
     if (!entries.length) return `<p class="field-hint">No activity yet. Your agent will keep watch.</p>`;
-    return `<div class="feed">${entries.map(item => `<div class="feed-item"><span class="feed-icon">${item.type === "match" ? icons.sparkle : icons.bell}</span><div><p>${esc(item.text)}</p><small>${timestampLabel(item.at)}</small></div></div>`).join("")}</div>`;
+    return `<div class="feed">${entries.map(item => `<div class="feed-item" data-motion-key="activity-${esc(item.id)}"><span class="feed-icon">${item.type === "match" ? icons.sparkle : icons.bell}</span><div><p>${esc(item.text)}</p><small>${timestampLabel(item.at)}</small></div></div>`).join("")}</div>`;
   };
   const renderHome = () => {
     const mine = getMyReports();
@@ -464,9 +542,9 @@
     if (currentFilter !== "all") reports = reports.filter(report => report.kind === currentFilter);
     return `${pageHeader("Your item list","My cases","Keep track of lost and found reports, matches and handovers.",`<button class="btn btn-primary" data-view="report" type="button">${icons.sparkle} New report</button>`)}
       <div class="filter-row">${[["all","All cases"],["lost","Lost"],["found","Found"]].map(([value,label])=>`<button type="button" class="filter-chip ${currentFilter===value?"active":""}" data-filter="${value}">${label}</button>`).join("")}</div>
-      ${reports.length ? `<div class="case-list">${reports.map(report=>`<article class="case-row">${reportThumb(report)}<div class="case-copy"><h3>${esc(report.title)}</h3><p>${esc(report.location||"Location not set")} · ${timestampLabel(report.eventAt)}</p></div>${statusBadge(report)}<div class="case-row-actions"><button class="btn btn-secondary btn-small" type="button" data-open-case="${esc(report.id)}">Details</button></div></article>`).join("")}</div>` : emptyState("No cases in this view","Try another filter or make a new report.")}
+      ${reports.length ? `<div class="case-list">${reports.map(report=>`<article class="case-row" data-motion-key="case-${esc(report.id)}">${reportThumb(report)}<div class="case-copy"><h3>${esc(report.title)}</h3><p>${esc(report.location||"Location not set")} · ${timestampLabel(report.eventAt)}</p></div>${statusBadge(report)}<div class="case-row-actions"><button class="btn btn-secondary btn-small" type="button" data-open-case="${esc(report.id)}">Details</button></div></article>`).join("")}</div>` : emptyState("No cases in this view","Try another filter or make a new report.")}
       <div class="section-heading"><div><h2>Other community reports</h2><p>Possible matches are identified without revealing anyone's contact details.</p></div></div>
-      <div class="case-list">${state.reports.filter(report=>report.owner!=="You").map(report=>`<article class="case-row">${reportThumb(report)}<div class="case-copy"><h3>${esc(report.title)}</h3><p>${esc(report.kind==="found"?"Found":"Lost")} by ${esc(report.owner)} · ${esc(report.location||"Location not set")}</p></div>${statusBadge(report)}</article>`).join("") || `<div class="panel"><p class="field-hint">No community reports yet.</p></div>`}</div>`;
+      <div class="case-list">${state.reports.filter(report=>report.owner!=="You").map(report=>`<article class="case-row" data-motion-key="community-${esc(report.id)}">${reportThumb(report)}<div class="case-copy"><h3>${esc(report.title)}</h3><p>${esc(report.kind==="found"?"Found":"Lost")} by ${esc(report.owner)} · ${esc(report.location||"Location not set")}</p></div>${statusBadge(report)}</article>`).join("") || `<div class="panel"><p class="field-hint">No community reports yet.</p></div>`}</div>`;
   };
   const renderMatches = () => {
     const potential = getPotentialPairs().filter(pair=>reportById(pair.lostId)?.owner==="You");
@@ -477,7 +555,7 @@
       <div class="owner-note" style="margin-top:14px">${icons.lock} &nbsp;Contact details stay private while a possible match is being checked. The other reporter only hears from you after you confirm a match.</div>`;
   };
   const renderNotifications = () => `${pageHeader("Always in the loop","Activity","Updates from your recovery agent and the people helping nearby.",`<button class="btn btn-secondary" type="button" data-action="mark-read">Mark all as read</button>`)}
-    ${state.notifications.length ? `<div class="notif-list">${state.notifications.map(item=>`<article class="notification ${item.read?"":"unread"}"><span class="feed-icon">${item.type==="match"?icons.sparkle:icons.bell}</span><div><p>${esc(item.text)}</p><small>${new Date(item.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</small></div></article>`).join("")}</div>` : emptyState("Nothing new for now","Your agent will leave a note here when something changes.",false)}`;
+    ${state.notifications.length ? `<div class="notif-list">${state.notifications.map(item=>`<article class="notification ${item.read?"":"unread"}" data-motion-key="notification-${esc(item.id)}"><span class="feed-icon">${item.type==="match"?icons.sparkle:icons.bell}</span><div><p>${esc(item.text)}</p><small>${new Date(item.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</small></div></article>`).join("")}</div>` : emptyState("Nothing new for now","Your agent will leave a note here when something changes.",false)}`;
   const renderReport = () => `${pageHeader("Help an item find its way back","Tell us what happened","A few good details help your agent recognize the right item.",`<button class="btn btn-secondary" type="button" data-view="home">Cancel</button>`)}
     <div class="report-layout"><form class="form-card" id="reportForm">
       <h2>Item details</h2><p class="form-intro">We'll only share the details needed to find a likely match.</p>
@@ -530,7 +608,117 @@
     const pages = {home:renderHome,cases:renderCases,matches:renderMatches,notifications:renderNotifications,report:renderReport,detail:()=>renderCaseDetail(state.activeCaseId)};
     content.innerHTML = (pages[view] || renderHome)();
     if (view === "report") syncKindForm();
+    initScrollAnimations();
   };
+  const updateProfile = () => {
+    const signedIn = state.profileSignedIn !== false;
+    $("#profileAvatar").textContent = signedIn ? "AR" : "G";
+    $("#profileName").textContent = signedIn ? "Alex Rivera" : "Guest";
+    $("#profileWorkspace").textContent = signedIn ? "Personal workspace" : "Signed out";
+    $("#profileState").textContent = signedIn ? "Signed in" : "Signed out";
+    $("#profileLogin").disabled = signedIn;
+    $("#profileLogout").disabled = !signedIn;
+  };
+  const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finishCounter = node => {
+    const counter = $("strong", node);
+    if (!counter) return;
+    const target = Number(counter.textContent.trim());
+    if (Number.isFinite(target)) {
+      counter.dataset.countTarget = String(target);
+      counter.textContent = String(target);
+    }
+  };
+  const animateCounter = node => {
+    const counter = $("strong", node);
+    if (!counter) return;
+    const target = Number(counter.dataset.countTarget);
+    if (!Number.isFinite(target) || target <= 0) {
+      finishCounter(node);
+      return;
+    }
+    const start = performance.now();
+    const duration = 900;
+    const tick = now => {
+      const progress = Math.min(1, (now - start) / duration);
+      counter.textContent = String(Math.round(target * (1 - Math.pow(1 - progress, 3))));
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const updateWelcomeParallax = () => {
+    if (parallaxFrame) return;
+    parallaxFrame = requestAnimationFrame(() => {
+      parallaxFrame = 0;
+      if (prefersReducedMotion() || window.innerWidth < 801) return;
+      const art = $(".welcome-art");
+      const banner = art?.closest(".welcome-banner");
+      if (!art || !banner) return;
+      const bounds = banner.getBoundingClientRect();
+      const distanceFromCenter = window.innerHeight / 2 - (bounds.top + bounds.height / 2);
+      const offset = Math.max(-10, Math.min(10, distanceFromCenter * .025));
+      art.style.transform = `translate3d(0,${offset}px,0)`;
+    });
+  };
+  const initScrollAnimations = () => {
+    const content = $("#app-content");
+    if (!content) return;
+    if (motionObserver) motionObserver.disconnect();
+    document.documentElement.classList.add("motion-enabled");
+    const nodes = [...content.querySelectorAll(".page-head,.welcome-banner,.stat,.match-card,.case-card,.case-row,.feed-item,.notification,.match-detail,.form-card,.tip-card,.panel,.empty,.detail-meta > div,.timeline-step")];
+    const groupIndexes = new Map();
+    const groupFor = node => {
+      if (node.matches(".stat")) return "stat";
+      if (node.matches(".case-card,.case-row,.match-card,.match-detail")) return "card";
+      if (node.matches(".feed-item,.notification")) return "activity";
+      if (node.matches(".detail-meta > div,.timeline-step")) return "detail";
+      if (node.matches(".page-head")) return "header";
+      if (node.matches(".welcome-banner")) return "banner";
+      return node.classList[0] || "section";
+    };
+    nodes.forEach(node => {
+      node.classList.add("scroll-reveal");
+      const group = groupFor(node);
+      const index = groupIndexes.get(group) || 0;
+      groupIndexes.set(group, index + 1);
+      node.style.setProperty("--reveal-delay", `${Math.min(index * 75, 375)}ms`);
+      const key = node.dataset.motionKey || `${state.activeView}:${group}:${index}`;
+      node.dataset.motionKey = key;
+      if (!seenMotionKeys.has(key) && node.matches(".welcome-banner") && !prefersReducedMotion() && "IntersectionObserver" in window) node.classList.add("motion-sweep");
+      if (node.matches(".stat")) {
+        const counter = $("strong", node);
+        if (counter) {
+          counter.dataset.countTarget = counter.textContent.trim();
+          if (!seenMotionKeys.has(key) && !prefersReducedMotion() && "IntersectionObserver" in window) counter.textContent = "0";
+        }
+      }
+      if (seenMotionKeys.has(key)) {
+        node.classList.add("is-visible");
+        if (node.matches(".stat")) finishCounter(node);
+      } else if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+        node.classList.add("is-visible");
+        seenMotionKeys.add(key);
+        if (node.matches(".stat")) finishCounter(node);
+      }
+    });
+    if (prefersReducedMotion() || !("IntersectionObserver" in window)) return;
+    motionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const node = entry.target;
+        node.classList.add("is-visible");
+        seenMotionKeys.add(node.dataset.motionKey);
+        if (node.matches(".stat")) animateCounter(node);
+        motionObserver.unobserve(node);
+      });
+    }, { threshold: .12, rootMargin: "0px 0px -40px 0px" });
+    nodes.forEach(node => {
+      if (!seenMotionKeys.has(node.dataset.motionKey)) motionObserver.observe(node);
+    });
+    updateWelcomeParallax();
+  };
+  window.addEventListener("scroll", updateWelcomeParallax, { passive:true });
+  window.addEventListener("resize", updateWelcomeParallax);
   const syncKindForm = () => {
     const form = $("#reportForm");
     if (!form) return;
@@ -675,6 +863,18 @@
     toast("Handover confirmed. One less thing to worry about.");
   };
   const handleClick = event => {
+    const profileToggle = event.target.closest("#profileToggle");
+    if (profileToggle) {
+      const menu = $("#profileMenu");
+      const isOpen = profileToggle.getAttribute("aria-expanded") === "true";
+      profileToggle.setAttribute("aria-expanded", String(!isOpen));
+      menu.hidden = isOpen;
+      return;
+    }
+    if (!event.target.closest(".profile-wrap")) {
+      $("#profileMenu").hidden = true;
+      $("#profileToggle").setAttribute("aria-expanded", "false");
+    }
     const viewButton=event.target.closest("[data-view]");
     if(viewButton){event.preventDefault();state.activeView=viewButton.dataset.view;state.activeCaseId=null;if(state.activeView==="notifications"){state.notifications.forEach(item=>item.read=true);save();}render();window.scrollTo({top:0,behavior:"smooth"});return;}
     const kindButton=event.target.closest("[data-kind]");
@@ -696,6 +896,10 @@
       toast(after>before?"A fresh possible match is ready to review.":"Your agent checked the latest reports. No new matches yet.");
     }else if(action.dataset.action==="mark-read"){
       state.notifications.forEach(item=>item.read=true);save();render();toast("You're all caught up.");
+    }else if(action.dataset.action==="profile-login"){
+      state.profileSignedIn=true;save();updateProfile();toast("Signed in to your local demo profile.");
+    }else if(action.dataset.action==="profile-logout"){
+      state.profileSignedIn=false;save();updateProfile();toast("You've been signed out of your local demo profile.");
     }else if(action.dataset.action==="manual-verify"){
       if($("#agreeOwner").value!=="yes"){$("#verifyError").textContent="Confirm the private detail before continuing.";$("#verifyError").classList.remove("hidden");return;}
       completeVerification(pairId);
@@ -703,6 +907,7 @@
   };
   document.addEventListener("click",handleClick);
   document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"){$("#profileMenu").hidden=true;$("#profileToggle").setAttribute("aria-expanded","false");}
     if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-open-case]")){event.preventDefault();event.target.click();}
   });
   document.addEventListener("submit",event=>{
@@ -743,6 +948,7 @@
   const init=()=>{
     updatePairMatches();
     if(state.activeView==="report")currentKind="lost";
+    updateProfile();
     render();
     save();
   };
