@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f8f6">
+<meta name="description" content="A smarter lost and found. AI matches reports, verifies ownership and helps return items safely.">
+<title>Found It — A little help finding your way back</title>
+<style>
+  :root{color-scheme:light;--bg:#f6f8f6;--surface:#fff;--ink:#202a25;--muted:#758078;--line:#e7ebe7;--green:#247657;--green-dark:#185d42;--mint:#eaf4ee;--lime:#d8f36a;--amber:#a96b1b;--amber-bg:#fff5e3;--red:#b64343;--red-bg:#fff0ef;--blue:#5876ac;--blue-bg:#eef2fb;--shadow:0 12px 32px rgba(27,52,37,.055);--radius:18px}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #88ba9e;outline-offset:2px}
+  .shell{min-height:100vh}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:250px;padding:27px 19px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:5}
+  .brand{display:flex;align-items:center;gap:11px;padding:0 8px;text-decoration:none;color:var(--ink);font-size:19px;font-weight:760;letter-spacing:-.7px}
+  .brand-mark{width:34px;height:34px;border-radius:12px;background:var(--green);display:grid;place-items:center;color:#fff}
+  .brand-mark svg{width:20px;height:20px}
+  .workspace{padding:27px 8px 11px;color:#a0aaa2;font-size:10px;font-weight:750;letter-spacing:1.3px;text-transform:uppercase}
+  .nav{display:grid;gap:5px}
+  .nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;border-radius:11px;background:transparent;color:#727d75;text-align:left;font-size:14px;font-weight:560}
+  .nav button:hover{background:#f6f8f6;color:var(--ink)}
+  .nav button.active{background:var(--mint);color:var(--green-dark);font-weight:680}
+  .nav svg,.icon-btn svg{width:18px;height:18px;flex:none}
+  .nav-count{margin-left:auto;min-width:22px;padding:2px 6px;border-radius:20px;background:#eff2ef;color:#68756c;text-align:center;font-size:11px}
+  .side-bottom{margin-top:auto}
+  .agent-card{padding:15px;border:1px solid #e8eee8;border-radius:15px;background:#f8faf8}
+  .agent-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+  .pulse{width:8px;height:8px;border-radius:50%;background:#48a879;box-shadow:0 0 0 4px #e4f2e9}
+  .agent-card p{margin:8px 0 12px;color:var(--muted);font-size:12px;line-height:1.55}
+  .agent-state{font-size:11px;color:var(--green);font-weight:650}
+  .profile{display:flex;align-items:center;gap:10px;margin-top:18px;padding:14px 5px 0;border-top:1px solid var(--line)}
+  .avatar{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#f1e6d9;color:#72563a;font-size:12px;font-weight:750}
+  .profile strong{display:block;font-size:13px}.profile small{color:var(--muted);font-size:11px}
+  .main{max-width:1512px;min-height:100vh;margin-left:250px;padding:0 42px 54px}
+  .topbar{height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+  .breadcrumb{color:var(--muted);font-size:13px}.breadcrumb b{color:var(--ink);font-weight:650}
+  .top-actions{display:flex;align-items:center;gap:11px}
+  .icon-btn{position:relative;width:39px;height:39px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#66736a;display:grid;place-items:center}
+  .icon-btn:hover{color:var(--green);border-color:#b9d1c1}
+  .dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:#e07655;border:1.5px solid white}
+  .mobile-brand{display:none}
+  .content{max-width:1120px;margin:0 auto}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:32px 0 24px}
+  .overline{margin:0 0 7px;color:var(--green);font-size:11px;font-weight:750;letter-spacing:1.15px;text-transform:uppercase}
+  h1{margin:0;font-size:clamp(25px,3vw,34px);line-height:1.14;letter-spacing:-1.35px}
+  .subhead{margin:8px 0 0;color:var(--muted);font-size:14px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 15px;border:1px solid transparent;border-radius:11px;font-weight:650;font-size:13px;text-decoration:none;transition:background .16s,border .16s,transform .12s}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:16px;height:16px}
+  .btn-primary{background:var(--green);color:white}.btn-primary:hover{background:var(--green-dark)}
+  .btn-secondary{background:#fff;border-color:var(--line);color:var(--ink)}.btn-secondary:hover{background:#f8faf8;border-color:#cdd8cf}
+  .btn-quiet{background:transparent;color:var(--green);padding-inline:10px}
+  .btn-small{min-height:35px;padding:0 11px;font-size:12px}
+  .welcome-banner{position:relative;overflow:hidden;padding:28px 30px;border-radius:20px;background:#eaf3ec;border:1px solid #e0ebe2;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .welcome-copy{position:relative;z-index:1;max-width:590px}
+  .welcome-copy .eyebrow{display:flex;align-items:center;gap:7px;margin-bottom:12px;color:var(--green);font-size:11px;font-weight:720;letter-spacing:.65px;text-transform:uppercase}
+  .welcome-copy .eyebrow svg{width:15px;height:15px}
+  .welcome-copy h2{margin:0;font-size:24px;line-height:1.24;letter-spacing:-.8px}
+  .welcome-copy p{margin:8px 0 17px;color:#68786c;font-size:13px}
+  .welcome-art{width:160px;height:135px;flex:none;display:grid;place-items:center}
+  .welcome-art svg{width:150px;height:130px}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:19px 0 25px}
+  .stat{padding:17px 18px;background:var(--surface);border:1px solid var(--line);border-radius:15px}
+  .stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}
+  .stat-icon{width:30px;height:30px;border-radius:10px;background:#f2f5f2;display:grid;place-items:center;color:var(--green)}
+  .stat-icon svg{width:16px;height:16px}
+  .stat strong{display:block;margin-top:8px;font-size:25px;line-height:1.1;letter-spacing:-.8px}
+  .stat small{display:block;margin-top:5px;color:#929b94;font-size:11px}
+  .section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 0 13px}
+  .section-heading h2{margin:0;font-size:17px;letter-spacing:-.35px}
+  .section-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}
+  .match-card{display:grid;grid-template-columns:minmax(0,1fr) 182px;gap:0;overflow:hidden;border:1px solid #dfe9e1;border-radius:17px;background:#fff;box-shadow:var(--shadow)}
+  .match-main{padding:19px 21px}
+  .match-topline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:720;letter-spacing:.1px}
+  .badge-green{background:#e8f4ec;color:#24734d}.badge-neutral{background:#f1f3f1;color:#748078}.badge-amber{background:var(--amber-bg);color:var(--amber)}.badge-blue{background:var(--blue-bg);color:var(--blue)}.badge-red{background:var(--red-bg);color:var(--red)}
+  .match-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 13px}
+  .match-title-row h3{margin:0;font-size:18px;letter-spacing:-.45px}
+  .match-title-row p{margin:4px 0 0;color:var(--muted);font-size:12px}
+  .score{display:flex;flex-direction:column;align-items:center;justify-content:center;width:57px;height:57px;flex:none;border:4px solid #dcefe1;border-radius:50%;color:var(--green);font-size:14px;font-weight:760}
+  .score small{font-size:8px;font-weight:650;line-height:1.1}
+  .signal-list{display:flex;flex-wrap:wrap;gap:7px;padding-top:12px;border-top:1px solid #f0f2f0}
+  .signal{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:8px;background:#f7f9f7;color:#637067;font-size:10px}
+  .signal svg{width:12px;height:12px;color:#4d9b6b}
+  .match-side{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:17px;border-left:1px solid var(--line);background:#fbfcfb}
+  .match-side strong{font-size:12px}.match-side small{margin:4px 0 12px;color:var(--muted);font-size:11px}
+  .case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .case-card{display:flex;gap:13px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .case-thumb{width:48px;height:48px;flex:none;overflow:hidden;border-radius:12px;background:#eff4ef;display:grid;place-items:center;color:#71927c}
+  .case-thumb img{width:100%;height:100%;object-fit:cover}
+  .case-thumb svg{width:22px;height:22px}
+  .case-copy{min-width:0;flex:1}
+  .case-copy h3{overflow:hidden;margin:2px 0 4px;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+  .case-copy p{overflow:hidden;margin:0;color:var(--muted);font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+  .case-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px}
+  .case-meta small{color:#8a948c;font-size:10px}
+  .empty{padding:38px 20px;border:1px dashed #dbe3dc;border-radius:15px;text-align:center;color:var(--muted)}
+  .empty svg{width:34px;height:34px;margin-bottom:8px;color:#82a58d}
+  .empty h3{margin:0 0 5px;color:var(--ink);font-size:15px}.empty p{max-width:340px;margin:0 auto 15px;font-size:12px}
+  .feed{display:grid;gap:0}
+  .feed-item{display:flex;align-items:flex-start;gap:11px;padding:13px 0;border-bottom:1px solid #f0f2f0}
+  .feed-item:last-child{border-bottom:0}
+  .feed-icon{width:28px;height:28px;flex:none;border-radius:9px;background:var(--mint);display:grid;place-items:center;color:var(--green)}
+  .feed-icon svg{width:14px;height:14px}
+  .feed-item p{margin:0;color:#58635b;font-size:12px}.feed-item small{display:block;margin-top:3px;color:#9aa29b;font-size:10px}
+  .two-col{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(245px,.8fr);gap:17px;align-items:start}
+  .panel{padding:18px;border:1px solid var(--line);border-radius:15px;background:#fff}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .panel-head h2{margin:0;font-size:15px}
+  .filter-row{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+  .filter-chip{padding:7px 11px;border:1px solid var(--line);border-radius:20px;background:#fff;color:#728078;font-size:11px}
+  .filter-chip.active{border-color:#c7dfcf;background:#edf5ef;color:var(--green-dark);font-weight:650}
+  .report-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.8fr);gap:19px;align-items:start}
+  .form-card{padding:22px;border:1px solid var(--line);border-radius:16px;background:#fff}
+  .form-card h2{margin:0 0 4px;font-size:17px}.form-intro{margin:0 0 18px;color:var(--muted);font-size:12px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border-radius:11px;background:#f2f5f2}
+  .seg button{padding:9px;border:0;border-radius:8px;background:transparent;color:#758078;font-size:12px;font-weight:620}
+  .seg button.active{background:#fff;color:var(--green-dark);box-shadow:0 1px 3px #162c1e14}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}
+  .field{margin-top:13px}.field.span-2{grid-column:span 2}
+  .field label,.field-label{display:block;margin:0 0 5px;color:#505b53;font-size:11px;font-weight:680}
+  .field label small{color:#98a099;font-weight:450}
+  .control{width:100%;min-height:40px;padding:9px 10px;border:1px solid #e3e8e3;border-radius:9px;background:#fff;color:var(--ink);font-size:12px}
+  .control::placeholder{color:#a7afa8}
+  textarea.control{min-height:78px;resize:vertical}
+  .field-hint{margin:5px 0 0;color:#909a92;font-size:10px;line-height:1.5}
+  .upload{position:relative;display:flex;align-items:center;gap:12px;padding:12px;border:1px dashed #dce4dd;border-radius:10px;background:#fbfcfb;color:#728078;cursor:pointer}
+  .upload:hover{border-color:#9bbba4;background:#f8fbf8}
+  .upload-icon{width:34px;height:34px;flex:none;border-radius:10px;background:var(--mint);display:grid;place-items:center;color:var(--green)}
+  .upload-icon svg{width:17px;height:17px}
+  .upload strong{display:block;color:#4d5b50;font-size:11px}.upload small{display:block;margin-top:2px;color:#969f98;font-size:10px}
+  .upload img{width:42px;height:42px;object-fit:cover;border-radius:8px}
+  .private-box{margin-top:16px;padding:13px;border:1px solid #e8e9df;border-radius:11px;background:#fbfbf6}
+  .private-title{display:flex;align-items:center;gap:6px;color:#62684f;font-size:11px;font-weight:700}
+  .private-title svg{width:14px;height:14px}
+  .private-box p{margin:4px 0 9px;color:#8a8e7d;font-size:10px}
+  .form-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+  .form-actions small{color:#949d95;font-size:10px}
+  .tip-card{padding:18px;border:1px solid #dfeae1;border-radius:15px;background:#f1f7f2}
+  .tip-card h3{margin:0 0 9px;font-size:13px}.tip-card p{margin:0;color:#68766b;font-size:11px;line-height:1.65}
+  .tip-list{display:grid;gap:11px;margin-top:15px}
+  .tip-item{display:flex;gap:8px;color:#657269;font-size:10px;line-height:1.5}
+  .tip-item svg{width:14px;height:14px;flex:none;color:var(--green)}
+  .owner-note{margin-top:14px;padding:11px;border-radius:10px;background:#fff;color:#71796d;font-size:10px;line-height:1.55}
+  .case-list{display:grid;gap:10px}
+  .case-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff}
+  .case-row .case-thumb{width:50px;height:50px}
+  .case-row .case-copy h3{font-size:13px}
+  .case-row-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
+  .match-list{display:grid;gap:13px}
+  .match-detail{padding:19px;border:1px solid var(--line);border-radius:15px;background:#fff}
+  .match-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+  .match-detail h3{margin:9px 0 3px;font-size:16px}
+  .match-detail p{margin:0;color:var(--muted);font-size:12px}
+  .match-pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:16px 0}
+  .pair-item{padding:12px;border-radius:11px;background:#f7f9f7}
+  .pair-item small{display:block;color:#879188;font-size:9px;text-transform:uppercase;letter-spacing:.6px}
+  .pair-item strong{display:block;overflow:hidden;margin-top:4px;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+  .pair-arrow{color:#aab4ab}
+  .pair-arrow svg{width:17px;height:17px}
+  .match-explain{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .match-explain span{padding:5px 8px;border-radius:7px;background:#f4f7f4;color:#6d786f;font-size:10px}
+  .notif-list{display:grid;gap:9px}
+  .notification{display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .notification.unread{border-color:#dbe9df;background:#fcfefc}
+  .notification p{margin:0;font-size:12px}.notification small{display:block;margin-top:4px;color:#929c94;font-size:10px}
+  .case-detail{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(245px,.8fr);gap:18px}
+  .detail-photo{width:100%;max-height:300px;object-fit:cover;border-radius:12px;background:#f3f6f3}
+  .detail-description{color:#657168;font-size:13px;line-height:1.7}
+  .detail-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .detail-meta div{padding:11px;border-radius:10px;background:#f7f9f7}
+  .detail-meta small{display:block;color:#909a92;font-size:9px;text-transform:uppercase;letter-spacing:.4px}
+  .detail-meta strong{display:block;margin-top:4px;font-size:11px}
+  .timeline{display:grid;gap:0;margin-top:13px}
+  .timeline-step{position:relative;display:flex;gap:10px;padding-bottom:15px}
+  .timeline-step:not(:last-child):before{position:absolute;top:18px;left:8px;width:1px;height:calc(100% - 14px);background:#e4eae4;content:""}
+  .timeline-dot{z-index:1;width:17px;height:17px;flex:none;border:1px solid #cfe0d3;border-radius:50%;background:#f2f8f3}
+  .timeline-step.done .timeline-dot{border-color:var(--green);background:var(--green);box-shadow:inset 0 0 0 4px #fff}
+  .timeline-step strong{display:block;font-size:11px}.timeline-step small{display:block;margin-top:3px;color:#8c968e;font-size:10px}
+  dialog{width:min(500px,calc(100% - 28px));max-height:90vh;padding:0;border:1px solid var(--line);border-radius:17px;background:#fff;color:var(--ink);box-shadow:0 25px 80px #10271a30}
+  dialog::backdrop{background:#13251b66;backdrop-filter:blur(3px)}
+  .dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:19px 20px 14px;border-bottom:1px solid #eff2ef}
+  .dialog-head h2{margin:0;font-size:17px}.dialog-head p{margin:4px 0 0;color:var(--muted);font-size:11px}
+  .dialog-body{padding:18px 20px 20px}
+  .verify-question{margin:0 0 13px;padding:15px;border-radius:11px;background:#f3f7f3;color:#526357;font-size:13px;font-weight:650}
+  .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+  .error-text{margin-top:10px;color:var(--red);font-size:11px}
+  .success-card{padding:16px;border:1px solid #d7e9dc;border-radius:12px;background:#f1f8f3}
+  .success-card h3{margin:0 0 5px;color:var(--green-dark);font-size:14px}
+  .success-card p{margin:0;color:#627267;font-size:11px;line-height:1.6}
+  .handoff-code{margin:12px 0 6px;padding:12px;border:1px dashed #9fc5aa;border-radius:9px;background:white;text-align:center;color:var(--green-dark);font:750 22px ui-monospace,monospace;letter-spacing:5px}
+  .toast-region{position:fixed;right:20px;bottom:20px;z-index:20;display:grid;gap:9px}
+  .toast{max-width:min(360px,calc(100vw - 40px));padding:12px 15px;border:1px solid #dce9df;border-radius:11px;background:#fff;box-shadow:var(--shadow);color:#435248;font-size:12px;animation:toast-in .2s ease-out}
+  @keyframes toast-in{from{transform:translateY(6px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .hidden{display:none!important}
+  @media(max-width:1050px){.main{padding-inline:28px}.sidebar{width:220px}.main{margin-left:220px}.stats{gap:10px}.stat{padding:14px}}
+  @media(max-width:800px){.sidebar{width:70px;padding:22px 10px}.brand{justify-content:center;padding:0}.brand-name,.workspace,.nav-label,.nav-count,.agent-card,.profile>div:last-child{display:none}.nav{margin-top:35px}.nav button{justify-content:center;padding:12px}.profile{justify-content:center}.main{margin-left:70px;padding-inline:22px}.welcome-art{width:120px}.welcome-art svg{width:120px}.two-col,.report-layout{grid-template-columns:1fr}}
+  @media(max-width:600px){.sidebar{position:fixed;inset:auto 0 0;width:100%;height:62px;padding:5px 10px;background:#fff;border-top:1px solid var(--line);border-right:0}.brand,.workspace,.side-bottom{display:none}.nav{height:100%;grid-template-columns:repeat(5,1fr);align-items:center;gap:0;margin:0}.nav button{height:48px;flex-direction:column;gap:2px;padding:5px 2px;font-size:9px}.nav button.active{background:#f0f6f1}.nav-label{display:block}.nav button svg{width:17px;height:17px}.main{margin:0;padding:0 15px 82px}.topbar{height:59px}.mobile-brand{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:750}.mobile-brand .brand-mark{width:27px;height:27px;border-radius:9px}.breadcrumb{display:none}.top-actions{gap:7px}.icon-btn{width:35px;height:35px}.top-actions .btn{min-height:35px;padding-inline:10px;font-size:11px}.page-head{align-items:flex-start;margin:23px 0 17px}.page-head .btn{min-height:38px;padding-inline:10px;font-size:11px}.page-head .subhead{font-size:12px}.welcome-banner{padding:20px}.welcome-copy h2{font-size:20px}.welcome-copy p{font-size:12px}.welcome-art{display:none}.stats{grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 20px}.stat{padding:12px}.stat strong{font-size:21px}.stat small{font-size:9px}.match-card{grid-template-columns:1fr}.match-main{padding:15px}.match-side{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);border-left:0;padding:12px 15px}.match-side small{margin:0 auto 0 0}.match-title-row h3{font-size:15px}.case-grid{grid-template-columns:1fr}.section-heading{margin:21px 0 11px}.section-heading h2{font-size:15px}.form-card{padding:16px}.form-grid{grid-template-columns:1fr}.field.span-2{grid-column:span 1}.match-pair{gap:7px}.pair-item{padding:9px}.case-detail{grid-template-columns:1fr}.detail-meta{gap:7px}.toast-region{right:12px;bottom:74px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="brand" href="#home" data-view="home" aria-label="Found It home">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.2"/></svg></span>
+      <span class="brand-name">found it<span style="color:var(--green)">.</span></span>
+    </a>
+    <div class="workspace">Workspace</div>
+    <nav class="nav" id="nav">
+      <button type="button" class="active" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-label">Overview</span></button>
+      <button type="button" data-view="cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7.5h16v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-12Z"/><path d="M8 7.5V5.8A1.8 1.8 0 0 1 9.8 4h4.4A1.8 1.8 0 0 1 16 5.8v1.7M4 12h16M10 12v2h4v-2"/></svg><span class="nav-label">My cases</span><span class="nav-count" id="caseCount">0</span></button>
+      <button type="button" data-view="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7H4V3M4.5 7.5A8 8 0 0 1 19 5M16 17h4v4m-.5-4.5A8 8 0 0 1 5 19"/><path d="m9 12 2 2 4-4"/></svg><span class="nav-label">Matches</span><span class="nav-count" id="matchCount">0</span></button>
+      <button type="button" data-view="notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="nav-label">Activity</span><span class="nav-count" id="notificationCount">0</span></button>
+      <button type="button" data-view="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span class="nav-label">New report</span></button>
+    </nav>
+    <div class="side-bottom">
+      <div class="agent-card">
+        <div class="agent-title"><span class="pulse"></span>Recovery agent</div>
+        <p>Watching for new reports and checking the details that could bring an item home.</p>
+        <div class="agent-state">● &nbsp;Agent is on the lookout</div>
+      </div>
+      <div class="profile"><div class="avatar">AR</div><div><strong>Alex Rivera</strong><small>Personal workspace</small></div></div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="mobile-brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.2"/></svg></span>found it<span style="color:var(--green)">.</span></div>
+      <div class="breadcrumb">Workspace <span style="padding:0 7px;color:#bcc4bd">/</span> <b id="crumb">Overview</b></div>
+      <div class="top-actions">
+        <button class="icon-btn" type="button" data-view="notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="dot" id="notificationDot"></span></button>
+        <button class="btn btn-primary" type="button" data-view="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New report</button>
+      </div>
+    </header>
+    <div class="content" id="app-content" aria-live="polite"></div>
+  </main>
+</div>
+<dialog id="workflowDialog" aria-labelledby="dialogTitle"><div id="dialogContent"></div></dialog>
+<div class="toast-region" id="toasts" aria-live="polite"></div>
+<script>
+(() => {
+  "use strict";
+  const STORAGE_KEY = "foundit.app.v1";
+  const HOUR = 60 * 60 * 1000;
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const icons = {
+    bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 15l1 2.5 2.5 1-2.5 1L19 22l-1-2.5-2.5-1 2.5-1L19 15Z"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>'
+  };
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+  const normalize = value => String(value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  const tokenize = value => new Set(normalize(value).split(" ").filter(word => word.length > 2 && !["the","and","with","for","from","near","was","are","its","has","this","that"].includes(word)));
+  const timestampLabel = value => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Date not set";
+    const delta = Date.now() - date.getTime();
+    if (delta < 60 * 60 * 1000) return `${Math.max(1, Math.round(delta / 60000))} min ago`;
+    if (delta < 24 * HOUR) return `${Math.round(delta / HOUR)} hr${Math.round(delta / HOUR) === 1 ? "" : "s"} ago`;
+    return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  };
+  const distanceKm = (a, b) => {
+    if (a.latitude == null || a.longitude == null || b.latitude == null || b.longitude == null) return null;
+    const rad = n => Number(n) * Math.PI / 180;
+    const dLat = rad(Number(b.latitude) - Number(a.latitude));
+    const dLon = rad(Number(b.longitude) - Number(a.longitude));
+    const n = Math.sin(dLat / 2) ** 2 + Math.cos(rad(Number(a.latitude))) * Math.cos(rad(Number(b.latitude))) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(n), Math.sqrt(1 - n));
+  };
+  const defaultState = () => {
+    const now = Date.now();
+    return {
+      reports: [
+        { id:"lost-demo", kind:"lost", title:"Navy canvas backpack", description:"Navy blue canvas backpack with brass zipper and a small red planet patch on the front pocket. Last seen by the north reading room.", category:"bag", brand:"", color:"navy", location:"Central Library · North reading room", latitude:17.385, longitude:78.486, eventAt:new Date(now - 3*HOUR).toISOString(), contact:"alex@example.com", owner:"You", image:"", imageFeatures:null, proofQuestion:"What small patch is on the front pocket?", proofAnswer:"red planet", status:"open", createdAt:new Date(now - 2*HOUR).toISOString() },
+        { id:"found-demo", kind:"found", title:"Navy backpack", description:"Found a dark navy canvas backpack with brass zippers beside the north reading room. There is a little red planet patch on the front pocket.", category:"bag", brand:"", color:"navy", location:"Central Library · North reading room", latitude:17.386, longitude:78.487, eventAt:new Date(now - 2*HOUR).toISOString(), contact:"maya@example.com", owner:"Maya R.", image:"", imageFeatures:null, proofQuestion:"", proofAnswer:"", status:"open", createdAt:new Date(now - 90*60000).toISOString() },
+        { id:"found-demo-2", kind:"found", title:"Black wireless earbuds", description:"One black earbud and its small charging case found near the east gate.", category:"headphones", brand:"", color:"black", location:"East gate · Main campus", latitude:17.392, longitude:78.493, eventAt:new Date(now - 5*HOUR).toISOString(), contact:"sam@example.com", owner:"Sam K.", image:"", imageFeatures:null, proofQuestion:"", proofAnswer:"", status:"open", createdAt:new Date(now - 4*HOUR).toISOString() }
+      ],
+      pairs: [],
+      notifications: [
+        { id:"welcome", text:"Your recovery agent is on the lookout. It checks every open report for a promising match.", at:new Date(now - 20*60000).toISOString(), read:false, type:"agent" }
+      ],
+      activeView:"home",
+      activeCaseId:null
+    };
+  };
+  const loadState = () => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return defaultState();
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed.reports) || !Array.isArray(parsed.pairs) || !Array.isArray(parsed.notifications)) return defaultState();
+      return { ...defaultState(), ...parsed };
+    } catch (error) {
+      console.error("Could not load saved reports.", error);
+      return defaultState();
+    }
+  };
+  let state = loadState();
+  let currentKind = "lost";
+  let currentFilter = "all";
+  let currentImage = "";
+  let currentImageFeatures = null;
+  const save = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (error) {
+      console.error("Could not save your reports.", error);
+      toast("Your browser couldn't save this change. Try removing a large photo or freeing local storage.");
+      return false;
+    }
+  };
+  const reportById = id => state.reports.find(report => report.id === id);
+  const isOpen = report => report.status === "open";
+  const getPairs = () => state.pairs.filter(pair => pair.status === "potential" || pair.status === "verified");
+  const getMyReports = () => state.reports.filter(report => report.owner === "You");
+  const addNotification = (text, type = "agent") => {
+    state.notifications.unshift({ id:crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, text, at:new Date().toISOString(), read:false, type });
+  };
+  const updatePairMatches = () => {
+    const existing = new Map(state.pairs.map(pair => [`${pair.lostId}|${pair.foundId}`, pair]));
+    const next = [];
+    for (const lost of state.reports.filter(report => report.kind === "lost" && isOpen(report))) {
+      for (const found of state.reports.filter(report => report.kind === "found" && isOpen(report))) {
+        const score = scoreMatch(lost, found);
+        const key = `${lost.id}|${found.id}`;
+        const prior = existing.get(key);
+        if (prior && prior.status === "verified") { next.push(prior); continue; }
+        if (score.total >= 34) next.push({ id:prior?.id || `pair-${lost.id}-${found.id}`, lostId:lost.id, foundId:found.id, score, status:"potential", createdAt:prior?.createdAt || new Date().toISOString() });
+      }
+    }
+    for (const pair of state.pairs) {
+      if (pair.status === "verified" && !next.some(item => item.id === pair.id)) next.push(pair);
+    }
+    state.pairs = next.sort((a,b) => b.score.total - a.score.total);
+  };
+  const scoreMatch = (lost, found) => {
+    const textA = tokenize([lost.title,lost.description,lost.brand,lost.color].join(" "));
+    const textB = tokenize([found.title,found.description,found.brand,found.color].join(" "));
+    const union = new Set([...textA,...textB]);
+    const overlap = union.size ? [...textA].filter(word => textB.has(word)).length / union.size : 0;
+    const titleA = tokenize(lost.title), titleB = tokenize(found.title);
+    const titleUnion = new Set([...titleA,...titleB]);
+    const titleOverlap = titleUnion.size ? [...titleA].filter(word => titleB.has(word)).length / titleUnion.size : 0;
+    let text = Math.min(100, Math.round(overlap * 78 + titleOverlap * 22));
+    const category = lost.category && found.category ? (lost.category === found.category ? 100 : 12) : 45;
+    const colorA = tokenize(lost.color), colorB = tokenize(found.color);
+    const colorMatch = colorA.size && colorB.size ? [...colorA].some(word => colorB.has(word)) : null;
+    if (colorMatch === false) text = Math.max(0, text - 8);
+    const brandA = normalize(lost.brand), brandB = normalize(found.brand);
+    if (brandA && brandB) text = Math.min(100, text + (brandA === brandB ? 12 : -7));
+    const km = distanceKm(lost, found);
+    const placeWordsA = tokenize(lost.location), placeWordsB = tokenize(found.location);
+    const placeUnion = new Set([...placeWordsA,...placeWordsB]);
+    const placeSimilarity = placeUnion.size ? [...placeWordsA].filter(word => placeWordsB.has(word)).length / placeUnion.size : 0;
+    const location = km == null ? Math.round(placeSimilarity * 100) : Math.round(Math.max(0, 100 - km * 3.2));
+    const timeDelta = Math.abs(new Date(lost.eventAt || 0) - new Date(found.eventAt || 0));
+    const timeHours = timeDelta / HOUR;
+    const time = Math.round(Math.max(0, 100 - timeHours * 2.1));
+    let image = null;
+    if (lost.imageFeatures?.length && found.imageFeatures?.length) image = histogramSimilarity(lost.imageFeatures, found.imageFeatures);
+    const parts = image == null
+      ? [{value:text,weight:.4},{value:category,weight:.2},{value:location,weight:.2},{value:time,weight:.2}]
+      : [{value:text,weight:.3},{value:category,weight:.15},{value:location,weight:.15},{value:time,weight:.15},{value:image,weight:.25}];
+    return { total:Math.round(parts.reduce((sum,part) => sum + part.value * part.weight,0)), text, category, location, time, image, km };
+  };
+  const histogramSimilarity = (a,b) => {
+    const bins = Math.min(a.length,b.length);
+    let distance = 0;
+    for (let i=0;i<bins;i++) distance += Math.abs(Number(a[i]) - Number(b[i]));
+    return Math.max(0, Math.round(100 * (1 - distance / 2)));
+  };
+  const refresh = (persist = true) => {
+    updatePairMatches();
+    if (persist) save();
+    render();
+  };
+  const toast = message => {
+    const region = $("#toasts");
+    if (!region) return;
+    const node = document.createElement("div");
+    node.className = "toast";
+    node.textContent = message;
+    region.append(node);
+    window.setTimeout(() => node.remove(), 3900);
+  };
+  const badge = (text, className = "badge-neutral") => `<span class="badge ${className}">${esc(text)}</span>`;
+  const statusBadge = report => {
+    if (report.status === "recovery_pending") return badge("Handover ready","badge-blue");
+    if (report.status === "returned") return badge("Returned","badge-green");
+    return badge(report.kind === "lost" ? "Lost" : "Found", report.kind === "lost" ? "badge-amber" : "badge-green");
+  };
+  const reportThumb = report => `<div class="case-thumb">${report.image ? `<img src="${esc(report.image)}" alt="">` : icons[report.category] || icons.bag}</div>`;
+  const caseCard = report => `<article class="case-card" data-open-case="${esc(report.id)}" tabindex="0" role="button" aria-label="View ${esc(report.title)} case">
+    ${reportThumb(report)}<div class="case-copy"><h3>${esc(report.title)}</h3><p>${esc(report.location || "Location not set")}</p><div class="case-meta">${statusBadge(report)}<small>${timestampLabel(report.eventAt)}</small></div></div>
+  </article>`;
+  const getPotentialPairs = () => getPairs().filter(pair => pair.status === "potential");
+  const getVerifiedPairs = () => getPairs().filter(pair => pair.status === "verified");
+  const pairCard = pair => {
+    const lost = reportById(pair.lostId), found = reportById(pair.foundId);
+    if (!lost || !found) return "";
+    const signals = [
+      [pair.score.text, "Description"],
+      [pair.score.category, "Category"],
+      [pair.score.location, pair.score.km == null ? "Place" : `${pair.score.km < 1 ? Math.round(pair.score.km*1000)+" m" : pair.score.km.toFixed(1)+" km"} away`],
+      [pair.score.time, "Time window"]
+    ];
+    if (pair.score.image != null) signals.unshift([pair.score.image, "Photo colors"]);
+    return `<article class="match-card">
+      <div class="match-main">
+        <div class="match-topline">${badge(pair.status === "verified" ? "Ownership verified" : "Possible match",pair.status === "verified" ? "badge-green" : "badge-amber")}<span style="color:#9ba49d;font-size:10px">for ${esc(lost.owner === "You" ? "your report" : lost.owner)}</span></div>
+        <div class="match-title-row"><div><h3>${esc(found.title)}</h3><p>Reported by ${esc(found.owner)} · ${esc(found.location || "Location not set")}</p></div><div class="score">${pair.score.total}%<small>MATCH</small></div></div>
+        <div class="signal-list">${signals.map(([value,label])=>`<span class="signal">${icons.check}${esc(label)} ${esc(value)}%</span>`).join("")}</div>
+      </div>
+      <div class="match-side"><strong>${pair.status === "verified" ? "Ready for recovery" : "One quick ownership check"}</strong><small>${pair.status === "verified" ? "Confirm a safe handover" : "Only the owner knows this"}</small>
+        <button class="btn ${pair.status === "verified" ? "btn-secondary" : "btn-primary"} btn-small" type="button" data-action="${pair.status === "verified" ? "handoff" : "verify"}" data-pair="${esc(pair.id)}">${pair.status === "verified" ? "View handoff" : "Verify owner"} ${icons.arrow}</button>
+      </div>
+    </article>`;
+  };
+  const pageHeader = (eyebrow,title,subtitle,action = "") => `<div class="page-head"><div><p class="overline">${esc(eyebrow)}</p><h1>${esc(title)}</h1><p class="subhead">${esc(subtitle)}</p></div>${action}</div>`;
+  const emptyState = (title,description,button = true) => `<div class="empty">${icons.sparkle}<h3>${esc(title)}</h3><p>${esc(description)}</p>${button ? `<button class="btn btn-secondary btn-small" data-view="report" type="button">Create a report</button>` : ""}</div>`;
+  const activityHTML = (limit = 4) => {
+    const entries = state.notifications.slice(0,limit);
+    if (!entries.length) return `<p class="field-hint">No activity yet. Your agent will keep watch.</p>`;
+    return `<div class="feed">${entries.map(item => `<div class="feed-item"><span class="feed-icon">${item.type === "match" ? icons.sparkle : icons.bell}</span><div><p>${esc(item.text)}</p><small>${timestampLabel(item.at)}</small></div></div>`).join("")}</div>`;
+  };
+  const renderHome = () => {
+    const mine = getMyReports();
+    const openMine = mine.filter(report => report.status !== "returned");
+    const potential = getPotentialPairs();
+    const verified = getVerifiedPairs();
+    const yourMatches = [...potential,...verified].filter(pair => {
+      const lost = reportById(pair.lostId);
+      return lost?.owner === "You";
+    });
+    const latestPair = yourMatches[0];
+    return `${pageHeader("Your personal recovery desk","A little closer to found.","Your agent is keeping an eye on the details. Here's what needs you today.",`<button class="btn btn-primary" type="button" data-view="report">${icons.sparkle} Report an item</button>`)}
+      <section class="welcome-banner" aria-label="Recovery agent status"><div class="welcome-copy"><div class="eyebrow">${icons.sparkle} YOUR RECOVERY AGENT IS ON THE LOOKOUT</div><h2>${latestPair ? "Something promising just turned up." : "One report is all it takes to get started."}</h2><p>${latestPair ? "We found an item that shares details with your report. Take a quick look and see if it feels familiar." : "Add a few details. We’ll compare descriptions, photos, places and times as new items are reported."}</p><button class="btn btn-primary btn-small" type="button" data-view="${latestPair ? "matches" : "report"}">${latestPair ? "Review your match" : "Start a report"} ${icons.arrow}</button></div><div class="welcome-art" aria-hidden="true"><svg viewBox="0 0 180 145" fill="none"><path d="M33 115c5-32 19-54 42-63 25-10 55 0 69 22 11 18 10 39 5 51H33Z" fill="#d5e8d9"/><path d="M57 69h61l8 68H49l8-68Z" fill="#4a8b63"/><path d="M70 69v-9a18 18 0 0 1 36 0v9" stroke="#326f4c" stroke-width="7" stroke-linecap="round"/><path d="M86 92h4v23h-4z" fill="#e1b758"/><path d="M31 49c2-7 4-11 11-13-7-2-9-6-11-13-2 7-4 11-11 13 7 2 9 6 11 13Z" fill="#aacd7e"/><path d="M148 46c1-5 3-8 8-9-5-1-7-4-8-9-1 5-3 8-8 9 5 1 7 4 8 9Z" fill="#b9d7bd"/><circle cx="136" cy="59" r="3" fill="#e4bd5b"/><circle cx="45" cy="75" r="2" fill="#97bf9d"/></svg></div></section>
+      <div class="stats">
+        <div class="stat"><div class="stat-top"><span>Open reports</span><span class="stat-icon">${icons.bag}</span></div><strong>${openMine.length}</strong><small>Your items we're looking out for</small></div>
+        <div class="stat"><div class="stat-top"><span>Possible matches</span><span class="stat-icon">${icons.sparkle}</span></div><strong>${yourMatches.length}</strong><small>Ranked by shared details</small></div>
+        <div class="stat"><div class="stat-top"><span>Ownership checks</span><span class="stat-icon">${icons.lock}</span></div><strong>${yourMatches.filter(pair=>pair.status==="potential").length}</strong><small>Private proof keeps claims safe</small></div>
+        <div class="stat"><div class="stat-top"><span>Returned home</span><span class="stat-icon">${icons.check}</span></div><strong>${mine.filter(report=>report.status==="returned").length}</strong><small>One less thing to worry about</small></div>
+      </div>
+      ${latestPair ? `<div class="section-heading"><div><h2>Best match for you</h2><p>We compared ${pairSignalCount(latestPair)} useful signals.</p></div><button class="btn btn-quiet btn-small" data-view="matches" type="button">All matches ${icons.arrow}</button></div>${pairCard(latestPair)}` : `<div class="section-heading"><div><h2>Best match for you</h2><p>Your agent will surface a match here when it finds one.</p></div></div>${emptyState("Your next clue could be out there","Create a lost-item report and your agent will start searching.",true)}`}
+      <div class="two-col"><section><div class="section-heading"><div><h2>Your recent reports</h2><p>A quick look at the things you're tracking.</p></div><button class="btn btn-quiet btn-small" data-view="cases" type="button">All cases ${icons.arrow}</button></div><div class="case-grid">${mine.length ? mine.slice(0,4).map(caseCard).join("") : ""}</div>${mine.length ? "" : emptyState("No reports yet","File a lost or found item to get your recovery agent started.")}</section>
+      <section><div class="section-heading"><div><h2>Agent activity</h2><p>Small updates, as they happen.</p></div></div><div class="panel">${activityHTML(4)}</div></section></div>`;
+  };
+  const pairSignalCount = pair => pair.score.image == null ? 4 : 5;
+  const renderCases = () => {
+    let reports = getMyReports();
+    if (currentFilter !== "all") reports = reports.filter(report => report.kind === currentFilter);
+    return `${pageHeader("Your item list","My cases","Keep track of lost and found reports, matches and handovers.",`<button class="btn btn-primary" data-view="report" type="button">${icons.sparkle} New report</button>`)}
+      <div class="filter-row">${[["all","All cases"],["lost","Lost"],["found","Found"]].map(([value,label])=>`<button type="button" class="filter-chip ${currentFilter===value?"active":""}" data-filter="${value}">${label}</button>`).join("")}</div>
+      ${reports.length ? `<div class="case-list">${reports.map(report=>`<article class="case-row">${reportThumb(report)}<div class="case-copy"><h3>${esc(report.title)}</h3><p>${esc(report.location||"Location not set")} · ${timestampLabel(report.eventAt)}</p></div>${statusBadge(report)}<div class="case-row-actions"><button class="btn btn-secondary btn-small" type="button" data-open-case="${esc(report.id)}">Details</button></div></article>`).join("")}</div>` : emptyState("No cases in this view","Try another filter or make a new report.")}
+      <div class="section-heading"><div><h2>Other community reports</h2><p>Possible matches are identified without revealing anyone's contact details.</p></div></div>
+      <div class="case-list">${state.reports.filter(report=>report.owner!=="You").map(report=>`<article class="case-row">${reportThumb(report)}<div class="case-copy"><h3>${esc(report.title)}</h3><p>${esc(report.kind==="found"?"Found":"Lost")} by ${esc(report.owner)} · ${esc(report.location||"Location not set")}</p></div>${statusBadge(report)}</article>`).join("") || `<div class="panel"><p class="field-hint">No community reports yet.</p></div>`}</div>`;
+  };
+  const renderMatches = () => {
+    const potential = getPotentialPairs().filter(pair=>reportById(pair.lostId)?.owner==="You");
+    const verified = getVerifiedPairs().filter(pair=>reportById(pair.lostId)?.owner==="You");
+    const all = [...potential,...verified].sort((a,b)=>b.score.total-a.score.total);
+    return `${pageHeader("A few promising clues","Your matches","Each match includes a score and the signals that brought it to your attention.",`<button class="btn btn-secondary" type="button" data-action="rescan">${icons.sparkle} Run agent check</button>`)}
+      ${all.length ? `<div class="match-list">${all.map(pair=>pairCard(pair)).join("")}</div>` : emptyState("No matches just yet","Your recovery agent compares new reports with yours. Add a photo or a location clue to improve the next search.",true)}
+      <div class="owner-note" style="margin-top:14px">${icons.lock} &nbsp;Contact details stay private while a possible match is being checked. The other reporter only hears from you after you confirm a match.</div>`;
+  };
+  const renderNotifications = () => `${pageHeader("Always in the loop","Activity","Updates from your recovery agent and the people helping nearby.",`<button class="btn btn-secondary" type="button" data-action="mark-read">Mark all as read</button>`)}
+    ${state.notifications.length ? `<div class="notif-list">${state.notifications.map(item=>`<article class="notification ${item.read?"":"unread"}"><span class="feed-icon">${item.type==="match"?icons.sparkle:icons.bell}</span><div><p>${esc(item.text)}</p><small>${new Date(item.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</small></div></article>`).join("")}</div>` : emptyState("Nothing new for now","Your agent will leave a note here when something changes.",false)}`;
+  const renderReport = () => `${pageHeader("Help an item find its way back","Tell us what happened","A few good details help your agent recognize the right item.",`<button class="btn btn-secondary" type="button" data-view="home">Cancel</button>`)}
+    <div class="report-layout"><form class="form-card" id="reportForm">
+      <h2>Item details</h2><p class="form-intro">We'll only share the details needed to find a likely match.</p>
+      <div class="seg" id="kindSwitch"><button type="button" class="${currentKind==="lost"?"active":""}" data-kind="lost">I lost an item</button><button type="button" class="${currentKind==="found"?"active":""}" data-kind="found">I found an item</button></div>
+      <div class="form-grid">
+        <div class="field span-2"><label for="itemTitle">What are we looking for? *</label><input id="itemTitle" class="control" name="title" required maxlength="90" placeholder="e.g. Green canvas tote bag"></div>
+        <div class="field span-2"><label for="itemDescription">Describe it <small>— distinctive details help</small></label><textarea id="itemDescription" class="control" name="description" maxlength="700" placeholder="Colour, material, scratches, stickers, what was inside…"></textarea></div>
+        <div class="field"><label for="itemCategory">Category</label><select class="control" name="category" id="itemCategory"><option value="">Choose one</option><option value="bag">Bag or backpack</option><option value="phone">Phone or tablet</option><option value="wallet">Wallet or purse</option><option value="keys">Keys</option><option value="laptop">Laptop</option><option value="headphones">Headphones</option><option value="watch">Watch</option><option value="jewelry">Jewelry</option><option value="glasses">Glasses</option><option value="clothing">Clothing</option><option value="bottle">Bottle</option><option value="book">Book</option><option value="other">Something else</option></select></div>
+        <div class="field"><label for="itemBrand">Brand <small>— if you know it</small></label><input id="itemBrand" class="control" name="brand" maxlength="60" placeholder="e.g. Fjällräven"></div>
+        <div class="field"><label for="itemColor">Main colour</label><input id="itemColor" class="control" name="color" maxlength="40" placeholder="e.g. forest green"></div>
+        <div class="field"><label for="itemDate" id="dateLabel">When did you lose it?</label><input id="itemDate" class="control" name="eventAt" type="datetime-local"></div>
+        <div class="field span-2"><label for="itemLocation">Where was it last seen? <small>— a place, not an address</small></label><input id="itemLocation" class="control" name="location" maxlength="120" placeholder="e.g. West wing, City Library"></div>
+        <div class="field"><label for="itemLat">Latitude <small>— optional</small></label><input id="itemLat" class="control" name="latitude" type="number" step="any" min="-90" max="90" placeholder="17.385"></div>
+        <div class="field"><label for="itemLon">Longitude <small>— optional</small></label><input id="itemLon" class="control" name="longitude" type="number" step="any" min="-180" max="180" placeholder="78.486"></div>
+        <div class="field span-2"><span class="field-label">A photo <small style="font-weight:450;color:#98a099">— optional, up to 6 MB</small></span><label class="upload" for="itemImage" id="uploadLabel"><span class="upload-icon">${icons.image}</span><span><strong>Add a photo of the item</strong><small>JPG, PNG or WebP · Stored in this browser</small></span></label><input class="sr-only" type="file" id="itemImage" accept="image/jpeg,image/png,image/webp,image/gif"></div>
+        <div class="field span-2"><label for="itemContact">Your email <small>— for recovery updates</small></label><input class="control" id="itemContact" name="contact" type="email" maxlength="160" placeholder="you@example.com" autocomplete="email"></div>
+      </div>
+      <div class="private-box" id="proofBox"><div class="private-title">${icons.lock} A private ownership check</div><p>Only someone who can answer this should be able to claim the item. This answer stays private.</p><div class="field" style="margin-top:0"><label for="proofQuestion">What question could only the owner answer?</label><input class="control" id="proofQuestion" name="proofQuestion" maxlength="140" placeholder="e.g. What sticker is on the back?"></div><div class="field"><label for="proofAnswer">The answer <small>— only used to verify a claim</small></label><input class="control" id="proofAnswer" name="proofAnswer" maxlength="100" placeholder="A detail you haven't shared publicly"></div></div>
+      <div class="form-actions"><small>* Required. Your contact details stay private.</small><button class="btn btn-primary" type="submit">${icons.sparkle} Send to my agent</button></div>
+    </form>
+    <aside><div class="tip-card"><h3>Make the match easier</h3><p>Your agent looks for familiar details, not just the item name. Specific clues make a big difference.</p><div class="tip-list"><div class="tip-item">${icons.check}<span>Point out a scratch, sticker or other unique mark.</span></div><div class="tip-item">${icons.check}<span>Add the closest landmark or room you remember.</span></div><div class="tip-item">${icons.check}<span>A photo helps compare appearance, without being shared publicly.</span></div><div class="tip-item">${icons.check}<span>For lost items, keep one detail private for ownership checks.</span></div></div><div class="owner-note">${icons.lock} &nbsp;Your email, exact coordinates and proof answer are never shown in community reports.</div></div></aside></div>`;
+  const renderCaseDetail = id => {
+    const report = reportById(id);
+    if (!report) { state.activeView="cases"; return renderCases(); }
+    const relevantPairs = state.pairs.filter(pair=>pair.lostId===id||pair.foundId===id);
+    const image = report.image ? `<img class="detail-photo" src="${esc(report.image)}" alt="Photo of ${esc(report.title)}">` : "";
+    const steps = [
+      ["Report received",true,"Your item was added to the lookout."],
+      ["Looking for a match",relevantPairs.length>0 || report.status!=="open",relevantPairs.length ? `${relevantPairs.length} possible match${relevantPairs.length===1?"":"es"} found.` : "The recovery agent checked related reports."],
+      ["Ownership verified",report.status==="recovery_pending"||report.status==="returned",report.status==="recovery_pending"||report.status==="returned"?"A private ownership check was passed.":"A match needs a private ownership check."],
+      ["Item returned",report.status==="returned",report.status==="returned"?"The handover was confirmed.":"Confirm a one-time handoff code when you meet."]
+    ];
+    return `${pageHeader(report.kind==="lost"?"Lost item":"Found item",report.title,`${report.kind==="lost"?"Reported lost":"Reported found"} ${timestampLabel(report.eventAt)} · ${esc(report.location||"Location not set")}`,`<button class="btn btn-secondary" data-view="cases" type="button">Back to cases</button>`)}
+      <div class="case-detail"><section class="panel">${image}<p class="detail-description">${esc(report.description||"No extra description was added.")}</p><div class="detail-meta"><div><small>Category</small><strong>${esc(report.category||"Not specified")}</strong></div><div><small>Colour</small><strong>${esc(report.color||"Not specified")}</strong></div><div><small>Brand</small><strong>${esc(report.brand||"Not specified")}</strong></div><div><small>Reported</small><strong>${timestampLabel(report.createdAt)}</strong></div></div>${report.owner==="You"&&report.kind==="lost"?`<div class="owner-note" style="margin-top:12px">${icons.lock} &nbsp;Your ownership question and answer are private.</div>`:""}</section>
+      <aside class="panel"><div class="panel-head"><h2>Recovery progress</h2>${statusBadge(report)}</div><div class="timeline">${steps.map(([title,done,copy])=>`<div class="timeline-step ${done?"done":""}"><span class="timeline-dot"></span><div><strong>${title}</strong><small>${copy}</small></div></div>`).join("")}</div>${relevantPairs.length?`<button class="btn btn-primary btn-small" style="width:100%;margin-top:5px" data-view="matches" type="button">Review ${relevantPairs.length===1?"match":relevantPairs.length+" matches"} ${icons.arrow}</button>`:""}</aside></div>`;
+  };
+  const render = () => {
+    const content = $("#app-content");
+    if (!content) return;
+    const view = state.activeView || "home";
+    const titles = {home:"Overview",cases:"My cases",matches:"Matches",notifications:"Activity",report:"New report",detail:"Case details"};
+    $("#crumb").textContent = titles[view] || titles.home;
+    const navView = view === "detail" ? "cases" : view;
+    $$("#nav [data-view]").forEach(button=>button.classList.toggle("active",button.dataset.view===navView));
+    $("#caseCount").textContent = getMyReports().filter(report=>report.status!=="returned").length;
+    $("#matchCount").textContent = getPotentialPairs().filter(pair=>reportById(pair.lostId)?.owner==="You").length;
+    const unread = state.notifications.filter(item=>!item.read).length;
+    $("#notificationCount").textContent = unread;
+    $("#notificationDot").classList.toggle("hidden",unread===0);
+    const pages = {home:renderHome,cases:renderCases,matches:renderMatches,notifications:renderNotifications,report:renderReport,detail:()=>renderCaseDetail(state.activeCaseId)};
+    content.innerHTML = (pages[view] || renderHome)();
+    if (view === "report") syncKindForm();
+  };
+  const syncKindForm = () => {
+    const form = $("#reportForm");
+    if (!form) return;
+    const lost = currentKind === "lost";
+    $("#dateLabel").textContent = lost ? "When did you lose it?" : "When did you find it?";
+    $("#itemLocation").previousElementSibling.textContent = lost ? "Where was it last seen?" : "Where did you find it?";
+    $("#proofBox").classList.toggle("hidden",!lost);
+    $("#itemDate").value = new Date(Date.now()-10*60000).toISOString().slice(0,16);
+  };
+  const addCase = form => {
+    const values = new FormData(form);
+    const title = String(values.get("title") || "").trim();
+    if (!title) return;
+    const answer = String(values.get("proofAnswer") || "").trim();
+    const question = String(values.get("proofQuestion") || "").trim();
+    if (currentKind === "lost" && (question && !answer || answer && !question)) {
+      toast("Add both a private question and answer, or leave both blank.");
+      return;
+    }
+    const latText = String(values.get("latitude") || "").trim();
+    const lonText = String(values.get("longitude") || "").trim();
+    const report = {
+      id:crypto.randomUUID ? crypto.randomUUID() : `report-${Date.now()}`,
+      kind:currentKind,title,description:String(values.get("description")||"").trim(),
+      category:String(values.get("category")||"").trim()||inferCategory(title),
+      brand:String(values.get("brand")||"").trim(),color:String(values.get("color")||"").trim(),
+      location:String(values.get("location")||"").trim(),
+      latitude:latText===""?null:Number(latText),longitude:lonText===""?null:Number(lonText),
+      eventAt:values.get("eventAt")?new Date(values.get("eventAt")).toISOString():new Date().toISOString(),
+      contact:String(values.get("contact")||"").trim(),owner:"You",image:currentImage,imageFeatures:currentImageFeatures,
+      proofQuestion:currentKind==="lost"?question:"",proofAnswer:currentKind==="lost"?answer:"",
+      status:"open",createdAt:new Date().toISOString()
+    };
+    const submitted = form.querySelector('button[type="submit"]');
+    submitted.disabled = true;
+    state.reports.unshift(report);
+    state.activeView="home";
+    currentImage="";
+    currentImageFeatures=null;
+    addNotification(`Your ${currentKind} report for “${title}” is with your recovery agent.`, "agent");
+    const pairsBefore = getPotentialPairs().length;
+    updatePairMatches();
+    const newPair = getPotentialPairs().find(pair=>pair.lostId===report.id||pair.foundId===report.id);
+    if(newPair) {
+      const other = reportById(newPair.lostId===report.id?newPair.foundId:newPair.lostId);
+      addNotification(`A ${newPair.score.total}% possible match for “${title}” is ready for an ownership check.`, "match");
+      state.activeView="matches";
+    }
+    save();
+    render();
+    toast(newPair ? "Report saved — your agent found a promising match." : "Report saved — your agent is looking out for a match.");
+  };
+  const inferCategory = title => {
+    const text=normalize(title);
+    const guesses=[["bag",["bag","backpack","tote","purse"]],["phone",["phone","tablet","iphone"]],["wallet",["wallet","purse"]],["keys",["key","keys"]],["headphones",["earbud","headphone","airpod"]],["laptop",["laptop","computer"]],["watch",["watch"]],["glasses",["glasses","spectacles"]],["jewelry",["ring","necklace","bracelet"]],["bottle",["bottle","flask"]],["book",["book","notebook"]]];
+    return guesses.find(([,words])=>words.some(word=>text.includes(word)))?.[0]||"other";
+  };
+  const processImage = async file => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { toast("Choose an image file to add a photo."); return; }
+    if (file.size > 6*1024*1024) { toast("That photo is over 6 MB. Choose a smaller image."); return; }
+    const image = new Image();
+    const reader = new FileReader();
+    reader.onerror = () => toast("We couldn't read that photo. Try a different image.");
+    reader.onload = () => {
+      image.onerror = () => toast("We couldn't open that photo. Try a different image.");
+      image.onload = () => {
+        const scale=Math.min(1,480/Math.max(image.width,image.height));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(image.width*scale));
+        canvas.height=Math.max(1,Math.round(image.height*scale));
+        const context=canvas.getContext("2d",{willReadFrequently:true});
+        if(!context){toast("Photo matching is not available in this browser.");return;}
+        context.drawImage(image,0,0,canvas.width,canvas.height);
+        const data=context.getImageData(0,0,canvas.width,canvas.height).data;
+        const histogram=new Array(12).fill(0);
+        for(let i=0;i<data.length;i+=16){
+          const r=data[i],g=data[i+1],b=data[i+2];
+          histogram[Math.min(3,Math.floor(r/64))]++;
+          histogram[4+Math.min(3,Math.floor(g/64))]++;
+          histogram[8+Math.min(3,Math.floor(b/64))]++;
+        }
+        const total=histogram.reduce((a,b)=>a+b,0)||1;
+        currentImageFeatures=histogram.map(value=>value/total);
+        currentImage=canvas.toDataURL("image/jpeg",.72);
+        const label=$("#uploadLabel");
+        label.innerHTML=`<img src="${currentImage}" alt="Selected photo preview"><span><strong>Photo added</strong><small>Compressed and stored in this browser</small></span><span style="margin-left:auto;color:#8a958c;font-size:10px">Change</span>`;
+      };
+      image.src=String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+  const openVerify = pairId => {
+    const pair=state.pairs.find(item=>item.id===pairId);
+    if(!pair)return;
+    const lost=reportById(pair.lostId),found=reportById(pair.foundId);
+    if(!lost||!found)return;
+    const dialog=$("#workflowDialog"),root=$("#dialogContent");
+    if(!lost.proofQuestion||!lost.proofAnswer){
+      root.innerHTML=`<div class="dialog-head"><div><h2 id="dialogTitle">A good-looking match</h2><p>One last detail before you coordinate a pickup.</p></div><button class="icon-btn" data-action="close-dialog" aria-label="Close">${icons.check}</button></div><div class="dialog-body"><div class="verify-question">This report has no private ownership question. Contact details remain hidden until both reporters agree on a safe handover.</div><label class="field-label" for="agreeOwner">Confirm you have checked this item with its owner</label><select class="control" id="agreeOwner"><option value="">Choose…</option><option value="yes">Yes, the owner confirmed a private detail</option></select><div class="dialog-actions"><button class="btn btn-secondary" data-action="close-dialog">Not now</button><button class="btn btn-primary" data-action="manual-verify" data-pair="${esc(pair.id)}">Confirm check</button></div><div class="error-text hidden" id="verifyError"></div></div>`;
+    }else{
+      root.innerHTML=`<div class="dialog-head"><div><h2 id="dialogTitle">A detail only the owner knows</h2><p>Answer privately to confirm this could be your item.</p></div><button class="icon-btn" data-action="close-dialog" aria-label="Close">${icons.check}</button></div><div class="dialog-body"><div class="verify-question">${esc(lost.proofQuestion)}</div><form id="verifyForm" data-pair="${esc(pair.id)}"><label class="field-label" for="verifyAnswer">Your answer</label><input class="control" id="verifyAnswer" name="answer" required maxlength="100" autocomplete="off" placeholder="Keep this answer private"><p class="field-hint">Your answer is checked on this device and isn't shared with the other reporter.</p><div class="dialog-actions"><button type="button" class="btn btn-secondary" data-action="close-dialog">Not now</button><button class="btn btn-primary" type="submit">${icons.lock} Check ownership</button></div><div class="error-text hidden" id="verifyError" role="alert"></div></form></div>`;
+    }
+    dialog.showModal();
+  };
+  const completeVerification = pairId => {
+    const pair=state.pairs.find(item=>item.id===pairId);
+    if(!pair)return;
+    const lost=reportById(pair.lostId),found=reportById(pair.foundId);
+    if(!lost||!found)return;
+    pair.status="verified";
+    pair.verifiedAt=new Date().toISOString();
+    pair.handoffCode=String(Math.floor(100000+Math.random()*900000));
+    lost.status="recovery_pending";
+    found.status="recovery_pending";
+    addNotification(`Ownership verified for “${lost.title}”. Your agent prepared a one-time handoff code.`, "match");
+    save();
+    render();
+    showHandoff(pair.id);
+  };
+  const showHandoff = pairId => {
+    const pair=state.pairs.find(item=>item.id===pairId);
+    if(!pair)return;
+    const lost=reportById(pair.lostId),found=reportById(pair.foundId);
+    if(!lost||!found)return;
+    $("#dialogContent").innerHTML=`<div class="dialog-head"><div><h2 id="dialogTitle">A safe handover, made simple</h2><p>Your ownership check is complete.</p></div><button class="icon-btn" data-action="close-dialog" aria-label="Close">${icons.check}</button></div><div class="dialog-body"><div class="success-card"><h3>✓ &nbsp;Right item, verified owner</h3><p>Coordinate a public pickup with ${esc(found.owner)}. Share this one-time code only when you meet and can see the item.</p><div class="handoff-code">${esc(pair.handoffCode)}</div><p style="text-align:center">Keep this code private until the handover.</p></div><div class="owner-note" style="margin-top:13px">${icons.lock} &nbsp;No email address is shown here. Arrange the meetup through your own trusted channel.</div><div class="dialog-actions"><button class="btn btn-secondary" data-action="close-dialog">Close</button><button class="btn btn-primary" data-action="handoff" data-pair="${esc(pair.id)}">Confirm item returned</button></div></div>`;
+    $("#workflowDialog").showModal();
+  };
+  const confirmHandoff = pairId => {
+    const pair=state.pairs.find(item=>item.id===pairId);
+    if(!pair)return;
+    for(const id of [pair.lostId,pair.foundId]){
+      const report=reportById(id);
+      if(report)report.status="returned";
+    }
+    pair.status="returned";
+    pair.returnedAt=new Date().toISOString();
+    addNotification(`Handover confirmed — “${reportById(pair.lostId)?.title || "Your item"}” is back where it belongs.`, "match");
+    save();
+    $("#workflowDialog").close();
+    render();
+    toast("Handover confirmed. One less thing to worry about.");
+  };
+  const handleClick = event => {
+    const viewButton=event.target.closest("[data-view]");
+    if(viewButton){event.preventDefault();state.activeView=viewButton.dataset.view;state.activeCaseId=null;if(state.activeView==="notifications"){state.notifications.forEach(item=>item.read=true);save();}render();window.scrollTo({top:0,behavior:"smooth"});return;}
+    const kindButton=event.target.closest("[data-kind]");
+    if(kindButton){currentKind=kindButton.dataset.kind;render();return;}
+    const filterButton=event.target.closest("[data-filter]");
+    if(filterButton){currentFilter=filterButton.dataset.filter;render();return;}
+    const openCase=event.target.closest("[data-open-case]");
+    if(openCase){state.activeView="detail";state.activeCaseId=openCase.dataset.openCase;render();return;}
+    const action=event.target.closest("[data-action]");
+    if(!action)return;
+    const pairId=action.dataset.pair;
+    if(action.dataset.action==="verify")openVerify(pairId);
+    else if(action.dataset.action==="handoff")showHandoff(pairId);
+    else if(action.dataset.action==="close-dialog")$("#workflowDialog").close();
+    else if(action.dataset.action==="rescan"){
+      const before=getPotentialPairs().length;
+      refresh();
+      const after=getPotentialPairs().length;
+      toast(after>before?"A fresh possible match is ready to review.":"Your agent checked the latest reports. No new matches yet.");
+    }else if(action.dataset.action==="mark-read"){
+      state.notifications.forEach(item=>item.read=true);save();render();toast("You're all caught up.");
+    }else if(action.dataset.action==="manual-verify"){
+      if($("#agreeOwner").value!=="yes"){$("#verifyError").textContent="Confirm the private detail before continuing.";$("#verifyError").classList.remove("hidden");return;}
+      completeVerification(pairId);
+    }
+  };
+  document.addEventListener("click",handleClick);
+  document.addEventListener("keydown",event=>{
+    if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-open-case]")){event.preventDefault();event.target.click();}
+  });
+  document.addEventListener("submit",event=>{
+    if(event.target.id==="reportForm"){event.preventDefault();addCase(event.target);}
+    if(event.target.id==="verifyForm"){
+      event.preventDefault();
+      const pair=state.pairs.find(item=>item.id===event.target.dataset.pair);
+      const lost=pair&&reportById(pair.lostId);
+      if(!lost)return;
+      const answer=normalize(new FormData(event.target).get("answer"));
+      if(answer!==normalize(lost.proofAnswer)){
+        const error=$("#verifyError");error.textContent="That detail doesn't match yet. Check your answer, or leave it for now.";error.classList.remove("hidden");return;
+      }
+      completeVerification(pair.id);
+    }
+  });
+  document.addEventListener("change",event=>{
+    if(event.target.id==="itemImage")processImage(event.target.files?.[0]);
+  });
+  document.addEventListener("input",event=>{
+    if(event.target.id==="itemLat"){
+      const lon=$("#itemLon");
+      if(lon)lon.required=event.target.value!=="";
+    }
+    if(event.target.id==="itemLon"){
+      const lat=$("#itemLat");
+      if(lat)lat.required=event.target.value!=="";
+    }
+  });
+  document.addEventListener("submit",event=>{
+    if(event.target.id==="reportForm"){
+      const lat=event.target.elements.latitude.value;
+      const lon=event.target.elements.longitude.value;
+      if((lat===""&&lon!=="")||(lat!==""&&lon==="")){event.preventDefault();toast("Add both latitude and longitude, or leave both blank.");}
+    }
+  },true);
+  $("#workflowDialog").addEventListener("click",event=>{if(event.target===$("#workflowDialog"))$("#workflowDialog").close();});
+  const init=()=>{
+    updatePairMatches();
+    if(state.activeView==="report")currentKind="lost";
+    render();
+    save();
+  };
+  init();
+})();
+</script>
+</body>
+</html>
